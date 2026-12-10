@@ -1,6 +1,6 @@
 # Personal Website
 
-<p align="center"><img src="header.jpg" alt="Homepage header: Ryan Carnegie, software developer" width="760"></p>
+<p align="center"><img src="header.png" alt="Homepage header: Ryan Carnegie, software developer" width="760"></p>
 
 **Live site: [ryancarnegie1.web.app](https://ryancarnegie1.web.app)**
 
@@ -25,21 +25,22 @@ My portfolio site, hand-built in plain HTML, CSS and JavaScript with no framewor
 ## Structure
 
 ```
-index.html            homepage
-html/
-  projects.html       web design gallery
-  gammascope.html     GammaScope screenshots and case study
-  strata.html         playable Strata synth
-  resume/             resume PDF
-css/style.css         all styles, mobile-first
-scripts/script.js     parallax, active nav, gallery scrolling, footer year
-images/               photos and project screenshots
-404.html              not-found page
+public/
+  index.html            homepage
+  html/
+    projects.html       web design gallery
+    gammascope.html     GammaScope screenshots and case study
+    strata.html         playable Strata synth
+    resume/             resume PDF
+  css/style.css         all styles, mobile-first
+  scripts/script.js     parallax, active nav, gallery scrolling, footer year
+  images/               photos and project screenshots
+  404.html              not-found page
 ```
 
 ## Run it locally
 
-Open `index.html` in a browser. No build step needed.
+Open `public/index.html` in a browser. No build step needed.
 
 ## Previous version
 

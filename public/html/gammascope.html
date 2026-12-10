@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GammaScope | Ryan Carnegie</title>
+  <meta name="description" content="Screenshots of GammaScope, a live options-trading scanner built by Ryan Carnegie.">
+  <link rel="icon" type="image/x-icon" href="../favicon/favicon.ico">
+  <link rel="stylesheet" href="../css/fonts.css?v=27">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css?v=27">
+  <script src="../scripts/script.js?v=27" defer></script>
+</head>
+
+<body>
+  <!-- subtle moving background behind everything below the banner -->
+  <div class="page-bg" aria-hidden="true"><div class="page-bg-glow"></div></div>
+  <nav class="site-nav">
+    <a href="../index.html" class="nav-name">Ryan Carnegie</a>
+    <ul>
+      <li><a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Home</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="resume/Ryan_Carnegie_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="container page-header">
+      <h1>GammaScope</h1>
+      <p>A live options-trading scanner in Python and Dash, connected to the Questrade API. Screenshots are shown with sample data.</p>
+    </div>
+
+    <section class="gallery-section">
+      <div class="container">
+        <figure class="shot-figure">
+          <a href="../images/projects/gammascope-scanner.jpg" target="_blank" rel="noopener"><img src="../images/projects/gammascope-scanner.jpg" alt="GammaScope scanner: watchlist ranked by pop score with Why tags and a ticker detail panel" loading="lazy" width="2752" height="1600"></a>
+          <figcaption><strong>Scanner.</strong> The watchlist ranked by pop score, rescored every 5 seconds on about 20 signals. The <em>Why</em> column tags what's behind a move (earnings, analyst call, contract, legal and so on) using a small language model that runs inside the app. Clicking a row opens the panel on the right with price, the headline behind the move and key stats.</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          <a href="../images/projects/gammascope-dealer.jpg" target="_blank" rel="noopener"><img src="../images/projects/gammascope-dealer.jpg" alt="GammaScope dealer pack: gamma ladder by strike, volume profile and options stats" loading="lazy" width="2752" height="1600"></a>
+          <figcaption><strong>Dealer pack.</strong> Dealer gamma exposure at each strike, with the biggest wall and the current price marked. Green strikes tend to slow price down, red ones speed it up. Next to it, a five-day volume profile shows where trading has been heaviest, and the tiles summarize net gamma, delta exposure, call/put volume, implied volatility and bias.</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          <a href="../images/projects/gammascope-candles.jpg" target="_blank" rel="noopener"><img src="../images/projects/gammascope-candles.jpg" alt="Five-minute candle chart with VWAP and 21-period EMA" loading="lazy" width="2310" height="712"></a>
+          <figcaption><strong>Price.</strong> Live five-minute candles from the brokerage feed with VWAP and a 21-period EMA.</figcaption>
+        </figure>
+        <div class="case-study">
+          <h2>How it works</h2>
+          <p>GammaScope is a single Python process. Background threads pull data on their own schedules, keep the latest state in memory, and a Dash front end reads that state every 5 seconds to score and draw everything.</p>
+
+          <div class="flow" aria-label="Data flow diagram">
+            <div class="flow-step">
+              <span class="flow-title">Data sources</span>
+              <span>Questrade API: quotes, Level 2 sizes, option chains, candles</span>
+              <span>Yahoo Finance: volume history, market movers, VIX</span>
+              <span>Finnhub: company headlines</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-step">
+              <span class="flow-title">Pollers</span>
+              <span>Stocks every 5s</span>
+              <span>Options every 90s</span>
+              <span>Movers and macro every 60s</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-step">
+              <span class="flow-title">Scoring</span>
+              <span>~20 signals per ticker</span>
+              <span>Gamma exposure per strike</span>
+              <span>Volume profile</span>
+              <span>AI headline tags</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-step">
+              <span class="flow-title">Output</span>
+              <span>Dash dashboard</span>
+              <span>CSV logs for backtesting</span>
+            </div>
+          </div>
+
+          <h3>Key decisions</h3>
+          <ul class="case-list">
+            <li><strong>Separate refresh rates.</strong> Stock quotes refresh every 5 seconds, but each ticker's option chains cost two requests per expiry across four expiries. Running options on a 90-second cycle keeps the scanner well inside Questrade's rate limits while the prices stay live.</li>
+            <li><strong>Time-of-day relative volume.</strong> Comparing today's volume to a full-day average makes every stock look quiet in the morning. GammaScope builds a minute-by-minute profile from the last five sessions, so relative volume compares like with like.</li>
+            <li><strong>Log everything.</strong> Every refresh appends every score to a CSV, and the gamma ladders are snapshotted every 15 minutes. That turns the dashboard into something testable: after a few weeks I can check whether a signal actually predicted anything.</li>
+            <li><strong>"Why is it moving?" tags, measured.</strong> When a ticker lights up, a small sentence-embedding model (all-MiniLM, running locally inside the app, no paid API) reads its latest headlines and tags the likely cause. Every tag is logged, and a separate script scores the tags against hand-labeled headlines, so the accuracy is a measured number rather than a guess.</li>
+            <li><strong>Be honest about the model.</strong> Gamma exposure uses the standard simplified assumption about how dealers are positioned, so the dashboard treats the walls and the sign of the gamma as the signal, not the exact dollar figures.</li>
+          </ul>
+
+          <h3>What was hard</h3>
+          <ul class="case-list">
+            <li><strong>Authentication.</strong> Questrade refresh tokens are single-use, so every login has to save the new token immediately. The client renews access 60 seconds before it expires, behind a lock so parallel threads can't burn the same token.</li>
+            <li><strong>Keeping the UI usable while it updates.</strong> A dashboard that redraws every 5 seconds resets your zoom and selection. Each chart keeps its view state across refreshes and only redraws fresh when you switch tickers.</li>
+            <li><strong>Failing soft.</strong> Market movers come from an unofficial endpoint that can break without warning. Every outside source fails to an empty panel instead of taking the scanner down.</li>
+          </ul>
+        </div>
+
+        <div class="case-study">
+          <h2>Backend (in progress)</h2>
+          <p>I'm building a Go API so GammaScope's scan results can be served to other apps. The first piece is the rate limiter that protects it: every client gets a token bucket, and requests over the limit get a <code>429 Too Many Requests</code>.</p>
+
+          <h3>The bug it fixes</h3>
+          <p>Real APIs run several copies of the server. If each copy counts requests in its own memory, a client who spreads requests across them gets double the limit. Moving the buckets into Redis gives every server one shared count:</p>
+          <div class="table-wrap">
+            <table class="case-table">
+              <thead><tr><th>Buckets stored in</th><th>10 requests across 2 servers, limit 5</th></tr></thead>
+              <tbody>
+                <tr><td>Each server's memory</td><td>10 allowed, nothing blocked</td></tr>
+                <tr><td>Redis (shared)</td><td>5 allowed, then 5 blocked</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>How it works</h3>
+          <ul class="case-list">
+            <li><strong>One atomic step.</strong> Refilling and spending a token runs as a Lua script inside Redis, so two servers can never both spend the last token. It does across servers what a mutex does inside one program.</li>
+            <li><strong>Cleans up after itself.</strong> Each client's bucket expires once it goes quiet, so memory doesn't grow forever.</li>
+            <li><strong>Fails open.</strong> If Redis goes down, requests are let through and the error is logged, so a limiter outage doesn't take the whole API down.</li>
+            <li><strong>Measured.</strong> A load tester I wrote in Go pushes about 30,000 requests per second through it, with 99% of requests answered in under 4 ms. The whole stack starts with one Docker Compose command.</li>
+          </ul>
+          <p class="case-next">Next: Postgres for storing scan results, REST endpoints and API keys.</p>
+        </div>
+
+        <p><a href="https://github.com/ryancarnegie/GammaScope" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View the code on GitHub</a> &middot; <a href="https://github.com/ryancarnegie/gammascope-api" target="_blank" rel="noopener">Backend code</a> &middot; <a href="../index.html#projects">Back to projects</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="parallax-band footer">
+    <div class="parallax-bg" style="background-image: url('../images/forestbackground.jpg');"></div>
+    <div class="footer-content">
+      <h2>Thanks for visiting</h2>
+      <div class="social-links">
+        <a href="https://github.com/ryancarnegie" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/ryancarnegie/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="mailto:ryan.carnegie@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+      <p class="copyright">&copy; <span class="year">2026</span> Ryan Carnegie</p>
+      <a href="../index.html" class="to-top">Back to homepage</a>
+    </div>
+  </footer>
+</body>
+
+</html>

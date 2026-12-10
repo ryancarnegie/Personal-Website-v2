@@ -1,6 +1,6 @@
 # Personal Website
 
-![Homepage header: Ryan Carnegie, software developer](header.jpg)
+<p align="center"><img src="header.jpg" alt="Homepage header: Ryan Carnegie, software developer" width="760"></p>
 
 **Live site: [ryancarnegie1.web.app](https://ryancarnegie1.web.app)**
 
@@ -21,7 +21,6 @@ My portfolio site, hand-built in plain HTML, CSS and JavaScript with no framewor
 
 - HTML, CSS, JavaScript (no frameworks)
 - Web Audio API (the Strata synth)
-- Firebase Hosting
 
 ## Structure
 
@@ -41,12 +40,6 @@ images/               photos and project screenshots
 ## Run it locally
 
 Open `index.html` in a browser. No build step needed.
-
-To deploy (requires the Firebase CLI):
-
-```
-firebase deploy --only hosting
-```
 
 ## Previous version
 

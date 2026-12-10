@@ -38,16 +38,6 @@ images/               photos and project screenshots
 404.html              not-found page
 ```
 
-## Run it locally
-
-Open `index.html` in a browser. No build step needed.
-
-To deploy (requires the Firebase CLI):
-
-```
-firebase deploy --only hosting
-```
-
 ## Previous version
 
 The original version of this site is preserved on the [`old-site`](https://github.com/ryancarnegie/Personal-Website-v2/tree/old-site) branch.

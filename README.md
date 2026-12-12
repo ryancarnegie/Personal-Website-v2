@@ -2,7 +2,7 @@
 
 <p align="center"><img src="header.png" alt="Homepage header: Ryan Carnegie, software developer" width="760"></p>
 
-**Live site: [ryancarnegie1.web.app](https://ryancarnegie1.web.app)**
+**Live site: [ryancarnegie.web.app](https://ryancarnegie.web.app)**
 
 My portfolio site, hand-built in plain HTML, CSS and JavaScript with no frameworks or templates. It's mobile-first, and every effect on it is my own code.
 
